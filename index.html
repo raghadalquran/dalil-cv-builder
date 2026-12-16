@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalil CV Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --red:#d30b0b;--red-ink:light-dark(#b20909,#ff6b61);
+  --ground:light-dark(#ffffff,#131417);--sunk:light-dark(#f5f5f6,#1b1c20);--line:light-dark(#e2e3e6,#2c2e34);
+  --ink:light-dark(#1f2328,#eceef1);--muted:light-dark(#5b616b,#a3a9b3);
+  --desk:light-dark(#eef0f3,#0c0d10);--card:light-dark(#ffffff,#1b1c20);--track:light-dark(#d7dae0,#2c2e34);
+  --ok:light-dark(#127a43,#4fd18b);--warn:light-dark(#b54708,#f7a44a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--ground);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px;font-size:20px;font-weight:700;line-height:1.2}
+.brand b{color:var(--red);font-size:24px;letter-spacing:-.01em}
+.brand span{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--ground);border-radius:10px;min-height:44px;padding:8px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:#b80909}
+#saved{font-size:13px;color:var(--muted);min-width:0}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chev{width:14px;height:14px;color:var(--muted);transition:transform .15s}
+#lang[aria-expanded=true] .chev{transform:rotate(180deg)}
+#langMenu{min-width:180px}
+#langMenu button{gap:10px}
+#langMenu .tick{width:16px;flex:none;color:var(--red-ink);font-weight:700;text-align:center}
+#langMenu button[aria-checked=true]{font-weight:700}
+.pop :focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.menu{position:relative}
+.pop{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:var(--ground);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.16);z-index:10}
+.pop[hidden]{display:none}
+.pop button,.pop label{display:flex;width:100%;text-align:start;border:0;background:none;border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer;font-weight:500;align-items:center}
+.pop button:hover,.pop label:hover,.pop button:focus-visible{background:var(--sunk)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+#menu .danger{color:var(--red-ink)}
+#menu input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<header class="bar">
+  <div class="brand"><b>dalil</b><span data-t="brand">CV Builder</span></div>
+  <div class="acts">
+    <span id="saved" aria-live="polite"></span>
+    <div class="menu">
+      <button id="lang" class="btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg><span id="langName">English</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div id="langMenu" class="pop" role="menu" hidden>
+        <button type="button" role="menuitemradio" data-lang="en" lang="en"><span class="tick" aria-hidden="true"></span>English</button>
+        <button type="button" role="menuitemradio" data-lang="ar" lang="ar"><span class="tick" aria-hidden="true"></span>العربية</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="more" class="btn" type="button" aria-expanded="false" aria-controls="menu" data-t="file">File</button>
+      <div id="menu" class="pop" hidden>
+        <button id="exp" type="button" data-t="exp">Save my data as a file</button>
+        <label for="imp"><span data-t="imp">Restore my data from a file</span><input id="imp" type="file" accept=".json,application/json"></label>
+        <hr>
+        <button id="smp" type="button" data-t="smp">Restore the example</button>
+        <button id="clr" type="button" class="danger" data-t="clr">Start from a blank page</button>
+      </div>
+    </div>
+    <button id="pdf" class="btn primary" type="button" data-t="pdf">Download PDF</button>
+  </div>
+</header>
+
+<style>
+.steps{display:flex;gap:4px;overflow-x:auto;padding:0 max(3vw,16px);border-bottom:1px solid var(--line);background:var(--ground);scrollbar-width:none}
+@media(min-width:1060px){.steps{position:sticky;top:69px;z-index:4}}
+.steps::-webkit-scrollbar{display:none}
+.steps button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;padding:12px 10px 10px;min-height:48px;cursor:pointer;color:var(--muted);font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.steps button[aria-current=step]{color:var(--ink);border-bottom-color:var(--red)}
+.steps .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1.5px solid currentColor}
+.steps .done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps .opt .n{border-style:dashed}
+</style>
+<nav class="steps" id="steps" aria-label="Sections"></nav>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1060px){.app{grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:calc(100vh - 118px)}.table{position:sticky;top:118px;height:calc(100vh - 118px);overflow:auto}}
+.edit{padding:28px max(3vw,16px) 120px;max-width:760px;width:100%;justify-self:center}
+.edit h1{margin:0;font-size:clamp(28px,3.2vw,38px);line-height:1.1;font-weight:700}
+.edit .tip{margin:10px 0 22px;color:var(--muted);font-size:15px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 16px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f input,.f textarea,.f select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--ground);direction:ltr;text-align:left;min-height:46px}
+.f textarea{resize:vertical;min-height:76px;line-height:1.45;field-sizing:content}
+.f input:focus,.f textarea:focus,.f select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px light-dark(#fde2e1,#4a1416)}
+.f input:disabled{opacity:.45}
+.f .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-top:3px}
+.f .hint{color:var(--warn);font-weight:600}
+.f .cnt{margin-inline-start:auto;direction:ltr}
+.f .cnt.bad{color:var(--warn);font-weight:600}
+.f.bad input,.f.bad textarea{border-color:var(--warn)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;min-height:46px;align-self:end;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.item{background:var(--sunk);border-radius:14px;padding:16px;margin:0 0 14px}
+.ihead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ihead strong{font-size:17px;direction:ltr}
+.ib{display:flex;gap:6px}
+.ib button{border:1px solid var(--line);background:var(--ground);border-radius:9px;min-height:40px;min-width:40px;padding:6px 12px;cursor:pointer;font-weight:600}
+.ib button:disabled{opacity:.35;cursor:default}
+.ib .x{color:var(--red-ink)}
+.add{display:block;width:100%;border:1.5px dashed var(--line);background:none;border-radius:12px;min-height:48px;color:var(--red-ink);font-weight:700;cursor:pointer;margin-top:4px}
+.add:hover{border-color:var(--red)}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:12px}
+.bl .ib{margin-top:27px}
+.verbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 2px;font-size:13px;color:var(--muted)}
+.verbs button{border:1px solid var(--line);background:var(--ground);border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer;font-size:13px;direction:ltr;color:var(--ink)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.nav .btn{min-height:48px;padding:10px 18px}
+.nav .next{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+</style>
+<main class="app">
+  <section class="edit" id="form" aria-live="off"></section>
+
+<style>
+.table{background:var(--desk);color:var(--ink);padding:22px max(2.5vw,16px) 120px;border-inline-start:1px solid var(--line)}
+.score{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.score h2{margin:0;font-size:22px;line-height:1.2}
+.score p{margin:0;font-size:14px;color:var(--muted)}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0 10px}
+.meter i{height:8px;border-radius:4px;background:var(--track)}
+.meter i.on{background:var(--ok)}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;font-size:14px}
+[dir=rtl] .todo li{padding:8px 12px 8px 8px}
+.todo li.yes{background:none;border-color:transparent;color:var(--muted);padding-block:2px}
+.todo li.yes span::before{content:"✓";margin-inline-end:8px;color:var(--ok)}
+.todo button{flex:none;border:1px solid var(--line);background:var(--ground);color:var(--ink);border-radius:8px;min-height:36px;padding:4px 12px;cursor:pointer;font-weight:600}
+.more{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px;font-size:14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pv{direction:ltr;overflow:hidden;margin-top:14px;border-radius:4px}
+.pvin{transform-origin:top left;width:210mm}
+#page{width:210mm;height:297mm;padding:14mm 17mm;background:#fff;color:#000;box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.12);font-family:Tinos,"Times New Roman",Times,serif;font-size:10.5pt;line-height:1.22;position:relative;overflow:hidden}
+#page.over::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--red)}
+#cv a{color:#000;text-decoration:underline}
+#cv .nm{text-align:center;font-size:23pt;font-weight:700;font-variant:small-caps;line-height:1.1;margin:0}
+#cv .tl{text-align:center;font-size:11pt;margin:3pt 0 0}
+#cv .ct{text-align:center;font-size:10.5pt;margin:2pt 0 0}
+#cv .ct span+span::before{content:"|";margin:0 6pt;display:inline-block}
+#cv h3{font-variant:small-caps;font-weight:400;font-size:12.5pt;border-bottom:.8pt solid #000;margin:9pt 0 3pt;padding-bottom:1pt;line-height:1.15}
+#cv .r{display:flex;justify-content:space-between;gap:10pt}
+#cv .r>span:last-child{flex:none;text-align:right}
+#cv .e{margin-top:4pt}
+#cv .i{font-style:italic}
+#cv ul{margin:1pt 0 0;padding-left:15pt}
+#cv li{margin:0 0 1.2pt;padding-left:1pt}
+#cv p{margin:0}
+#cv .sk p{margin:1.2pt 0}
+#cv .lg span+span{margin-left:16pt}
+@media(max-width:1059px){
+  body.pvmode .edit{display:none}
+  body:not(.pvmode) .table{display:none}
+  .table{min-height:calc(100vh - 118px)}
+}
+.mswitch{display:none}
+@media(max-width:1059px){
+  .mswitch{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;background:var(--ink);padding:4px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:min(360px,calc(100% - 32px))}
+  .mswitch button{border:0;border-radius:10px;min-height:44px;background:none;color:var(--ground);font-weight:700;cursor:pointer}
+  .mswitch button[aria-pressed=true]{background:var(--ground);color:var(--ink)}
+}
+#toast{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:76px;z-index:30;background:var(--ink);color:var(--ground);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;max-width:min(560px,calc(100% - 32px));box-shadow:0 10px 30px rgba(0,0,0,.3)}
+[dir=rtl] #toast{transform:translateX(50%)}
+@media(min-width:1060px){#toast{bottom:24px}}
+#toast:empty{display:none}
+</style>
+  <aside class="table" id="table" aria-label="Preview">
+    <div class="score">
+      <h2 id="score"></h2>
+      <p id="pages"></p>
+    </div>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <ul class="todo" id="todo"></ul>
+    <button class="more" id="toggleAll" type="button"></button>
+    <div class="pv" id="pv"><div class="pvin" id="pvin"><div id="page"><div id="cv"></div></div></div></div>
+  </aside>
+</main>
+<div class="mswitch" role="group" aria-label="View">
+  <button type="button" id="mEdit" aria-pressed="true" data-t="edit">Edit</button>
+  <button type="button" id="mPrev" aria-pressed="false" data-t="preview">Preview</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const KEY = 'dalil-cv-v1', LKEY = 'dalil-cv-lang';
+const T = {
+  en: {
+    brand: 'CV Builder', file: 'File', exp: 'Save my data as a file', imp: 'Restore my data from a file', smp: 'Restore the example', clr: 'Start from a blank page',
+    pdf: 'Download PDF', lang: 'Language', sure: 'Sure? Click again', saved: 'Saved on this device', edit: 'Edit', preview: 'Preview',
+    steps: { personal: 'Basics', summary: 'Summary', experience: 'Experience', projects: 'Projects', skills: 'Skills', education: 'Education', certs: 'Certificates', languages: 'Languages' },
+    back: 'Back', next: 'Next: ', finish: 'Check and download', optional: 'optional',
+    score: (n, tot) => n === tot ? 'Ready to send' : `${n} of ${tot} checks passed`,
+    pages: n => n > 1 ? `${n} pages, aim for 1` : '1 page',
+    fix: 'Fix', showAll: 'Show passed checks', hideAll: 'Hide passed checks', verbs: 'Start with',
+    hint: { email: 'Example: first.last@gmail.com', linkedin: 'Use the format linkedin.com/in/your-name', github: 'Use the format github.com/username', ar: 'Write this in English' },
+    up: 'Move up', down: 'Move down', del: 'Delete', bdel: 'Delete bullet', bullet: 'Bullet', addB: '+ Add bullet', choose: 'Choose a level', done: 'done', missing: 'missing',
+    s: {
+      personal: ['Basic information', 'Use an email that clearly shows your name. The links must point to your own profiles, so check that they work.'],
+      summary: ['Summary', 'Two or three lines about what you are good at and what you have built. Skip generic phrases like "hard-working team player"; they add nothing.'],
+      experience: ['Experience', 'Your Dalil training is ready as your first experience; edit its bullets to match what you did. If you have other programming experience or a field internship, add it, most recent first.'],
+      projects: ['Projects', 'Put your graduation project first and tick "Still working on it" until it is done. Start each bullet with a verb like Built or Implemented, and describe your own work, not the whole team\'s.'],
+      skills: ['Technical skills', 'List only skills you have actually used and can talk about in an interview, because anything on your CV can come up. Empty rows do not appear on the CV.'],
+      education: ['Education', 'Add every degree you have, most recent first, so a master\'s goes above a bachelor\'s. Pick your graduation date for each one, and tick "Not graduated yet" only for a degree you are still studying, so its date shows as expected. GPA is optional.'],
+      certs: ['Certificates and courses', 'Only accredited certificates or important courses you took outside Dalil. Leave it empty if you have none; the section will not appear.'],
+      languages: ['Languages', 'Be honest about your English level; part of the interview will most likely be in English.']
+    },
+    l: {
+      name: 'Full name', title: 'Title under your name', city: 'City', phone: 'Phone', email: 'Email', linkedin: 'LinkedIn link', github: 'GitHub link', portfolio: 'Personal website (optional)',
+      summary: 'Summary', org: 'Company', role: 'Job title', location: 'Location', start: 'From', end: 'To', current: 'I still work here', addE: '+ Add experience', newE: 'New experience',
+      pname: 'Project name', tag: 'Short label (optional)', stack: 'Technologies', pdate: 'Completion date', progress: 'Still working on it', plink: 'Project GitHub link', addP: '+ Add project', newP: 'New project',
+      group: 'Group', items: 'Skills', addS: '+ Add skill group', newS: 'New group',
+      school: 'University', degree: 'Degree and major', edate: 'Graduation date', expected: 'Not graduated yet (expected date)', note: 'Note (optional)', addD: '+ Add degree', newD: 'New degree',
+      cname: 'Certificate name', issuer: 'Issuer', cdate: 'Date', addC: '+ Add certificate or course', newC: 'New certificate',
+      lname: 'Language', level: 'Level', addL: '+ Add language', newL: 'New language'
+    },
+    cf: ['Replace the example data with yours', 'Fix your email address', 'Fix your LinkedIn link', 'Fix your GitHub link', 'Add a project with its technologies and bullets', 'Shorten bullets longer than two lines', 'Shorten your summary', 'Write everything in English', 'Fix your experience dates', 'Make your CV fit on one page'],
+    c: ['Example data replaced with yours', 'Email is valid', 'LinkedIn link is valid', 'GitHub link is valid', 'At least one project with technologies and bullets', 'Each bullet is one or two lines at most', 'Summary is not too long', 'All text is in English', 'Experience dates are in order', 'CV fits on one page'],
+    m: {
+      pdfOk: 'Your PDF has been downloaded.', pdfOver: 'Your CV is longer than one page, so the PDF has 2 pages. Shorten it and download again.',
+      pdfNoLib: 'The PDF tool needs an internet connection. Connect to the internet and reload the page.', pdfFail: 'Could not create the PDF here. Download this file and open it in Chrome on your computer.',
+      expOk: 'Your data file has been saved. Keep it to continue later from File, then Restore my data from a file.', expFail: 'Could not save the file here. Open this page from your computer in Chrome.',
+      impOk: 'Your data is back. Continue where you left off.', impBad: 'This is not a data file from the CV Builder.',
+      clrOk: 'The page is blank now, with your Dalil training ready as the first experience.', smpOk: 'The example is back. Replace it with your own details.',
+      onePage: 'Your CV is longer than one page. Shorten your bullets or remove a less important one.'
+    }
+  },
+  ar: {
+    brand: 'منشئ السيرة الذاتية', file: 'ملف', exp: 'حفظ بياناتي كملف', imp: 'استرجاع بياناتي من ملف', smp: 'رجّع المثال', clr: 'ابدأ بصفحة فاضية',
+    pdf: 'تنزيل PDF', lang: 'اللغة', sure: 'متأكد؟ اضغط مرة ثانية', saved: 'انحفظ على جهازك', edit: 'تعديل', preview: 'معاينة',
+    steps: { personal: 'المعلومات', summary: 'النبذة', experience: 'الخبرة', projects: 'المشاريع', skills: 'المهارات', education: 'التعليم', certs: 'الشهادات', languages: 'اللغات' },
+    back: 'رجوع', next: 'التالي: ', finish: 'افحص ونزّل', optional: 'اختياري',
+    score: (n, tot) => n === tot ? 'جاهزة للإرسال' : `${n} من ${tot} فحوصات تمام`,
+    pages: n => n > 1 ? `${n} صفحات، والهدف صفحة وحدة` : 'صفحة وحدة',
+    fix: 'صلّح', showAll: 'اعرض الفحوصات اللي تمام', hideAll: 'خبّي الفحوصات اللي تمام', verbs: 'ابدأ النقطة بفعل',
+    hint: { email: 'مثال على الشكل الصحيح: first.last@gmail.com', linkedin: 'الشكل الصحيح: linkedin.com/in/your-name', github: 'الشكل الصحيح: github.com/username', ar: 'اكتبها بالإنجليزي' },
+    up: 'نقل لفوق', down: 'نقل لتحت', del: 'حذف', bdel: 'حذف النقطة', bullet: 'نقطة', addB: '+ إضافة نقطة', choose: 'اختار المستوى', done: 'تمام', missing: 'ناقص',
+    s: {
+      personal: ['المعلومات الأساسية', 'استخدم إيميل فيه اسمك بشكل واضح. الروابط لازم تكون لحساباتك أنت، وتأكد إنها شغالة.'],
+      summary: ['النبذة', 'سطرين لثلاث بالإنجليزي عن شو بتتقن وشو بنيت. ابعد عن الجمل العامة مثل hard-working team player لأنها ما بتضيف اشي.'],
+      experience: ['الخبرة', 'التدريب بدليل جاهز كخبرة أولى، عدّل نقاطه حسب اللي عملته أنت. وإذا إلك خبرة ثانية بالبرمجة أو تدريب ميداني بشركة، ضيفها، والأحدث بيكون فوق.'],
+      projects: ['المشاريع', 'مشروع التخرج أول، واختار إنك لسا شغال عليه لحد ما يخلص. كل نقطة بتبدأ بفعل مثل Built أو Implemented، وبتحكي عن شغلك أنت مش شغل الفريق كله.'],
+      skills: ['المهارات التقنية', 'حط بس المهارات اللي استخدمتها فعلاً وبتقدر تحكي عنها بالمقابلة، لأن أي اشي مكتوب ممكن تنسأل عنه. السطر الفاضي ما بيظهر بالسيرة.'],
+      education: ['التعليم', 'ضيف كل شهاداتك، والأحدث فوق، يعني الماجستير بيكون فوق البكالوريوس. اختار تاريخ التخرج لكل شهادة، واختار إنك لسا ما تخرجت بس للشهادة اللي لسا بتدرسها، عشان يظهر تاريخها كتاريخ متوقع. المعدل اختياري.'],
+      certs: ['الشهادات والدورات', 'ضيف بس الشهادات المعتمدة أو الدورات المهمة اللي أخذتها برا دليل. إذا ما في، خلي القسم فاضي وما رح يظهر.'],
+      languages: ['اللغات', 'كون صادق بمستوى الإنجليزي، لأن المقابلة غالباً رح يكون جزء منها بالإنجليزي.']
+    },
+    l: {
+      name: 'الاسم الكامل', title: 'المسمى تحت الاسم', city: 'المدينة', phone: 'رقم التلفون', email: 'الإيميل', linkedin: 'رابط LinkedIn', github: 'رابط GitHub', portfolio: 'موقع شخصي (اختياري)',
+      summary: 'النبذة بالإنجليزي', org: 'الشركة', role: 'المسمى الوظيفي', location: 'المكان', start: 'من', end: 'لـ', current: 'لسا بشتغل هون', addE: '+ إضافة خبرة', newE: 'خبرة جديدة',
+      pname: 'اسم المشروع', tag: 'وصف قصير (اختياري)', stack: 'التقنيات', pdate: 'تاريخ الإنجاز', progress: 'لسا شغال عليه', plink: 'رابط GitHub للمشروع', addP: '+ إضافة مشروع', newP: 'مشروع جديد',
+      group: 'المجموعة', items: 'المهارات', addS: '+ إضافة مجموعة', newS: 'مجموعة جديدة',
+      school: 'الجامعة', degree: 'الشهادة والتخصص', edate: 'تاريخ التخرج', expected: 'لسا ما تخرجت (تاريخ متوقع)', note: 'ملاحظة (اختياري)', addD: '+ إضافة شهادة', newD: 'شهادة جديدة',
+      cname: 'اسم الشهادة', issuer: 'الجهة', cdate: 'التاريخ', addC: '+ إضافة شهادة أو دورة', newC: 'شهادة جديدة',
+      lname: 'اللغة', level: 'المستوى', addL: '+ إضافة لغة', newL: 'لغة جديدة'
+    },
+    cf: ['استبدل بيانات المثال ببياناتك', 'صلّح الإيميل', 'صلّح رابط LinkedIn', 'صلّح رابط GitHub', 'ضيف مشروع بتقنياته ونقاطه', 'اختصر النقاط اللي أطول من سطرين', 'اختصر النبذة', 'اكتب كل اشي بالإنجليزي', 'صلّح تواريخ الخبرة', 'خلي السيرة الذاتية صفحة وحدة'],
+    c: ['استبدلت بيانات المثال ببياناتك', 'الإيميل مكتوب صح', 'رابط LinkedIn صحيح', 'رابط GitHub صحيح', 'في مشروع واحد على الأقل بتقنياته ونقاطه', 'كل نقطة سطر أو سطرين بالكثير', 'النبذة مش طويلة', 'كل النص بالإنجليزي', 'تواريخ الخبرة مرتبة صح', 'السيرة الذاتية صفحة وحدة'],
+    m: {
+      pdfOk: 'تنزّل ملف الـ PDF على جهازك.', pdfOver: 'السيرة الذاتية أطول من صفحة، فالـ PDF طلع صفحتين. اختصرها ونزّله مرة ثانية.',
+      pdfNoLib: 'أداة الـ PDF بتحتاج إنترنت. اتصل بالإنترنت وحدّث الصفحة.', pdfFail: 'ما قدرت أعمل الـ PDF هون. نزّل الملف وافتحه بمتصفح Chrome على جهازك.',
+      expOk: 'انحفظ ملف بياناتك. احتفظ فيه عشان تكمل عليه بعدين من قائمة ملف.', expFail: 'ما قدرت أحفظ الملف هون. افتح الصفحة من جهازك بمتصفح Chrome.',
+      impOk: 'رجعت بياناتك، كمّل من وين ما وقفت.', impBad: 'هاد الملف مش ملف بيانات من منشئ السيرة الذاتية.',
+      clrOk: 'صارت الصفحة فاضية، وتدريب دليل جاهز كخبرة أولى.', smpOk: 'رجع المثال، استبدله ببياناتك.',
+      onePage: 'السيرة الذاتية صارت أطول من صفحة وحدة. اختصر النقاط أو احذف نقطة أقل أهمية.'
+    }
+  }
+};
+let L = 'en';
+try { const v = localStorage.getItem(LKEY); if (v === 'ar' || v === 'en') L = v; } catch (e) {}
+const t = () => T[L];
+
+/* ---------- data ---------- */
+const SAMPLE = {
+  personal: { name: 'Raghad Al-Quran', title: 'Full Stack Developer · ASP.NET Core & Angular (TypeScript)', city: 'Irbid, Jordan', phone: '+962 7X XXX XXXX', email: 'your.name@gmail.com', linkedin: 'linkedin.com/in/your-name', github: 'github.com/your-username', portfolio: '' },
+  summary: 'Full Stack Developer trained in ASP.NET Core Web API and Angular with TypeScript through an intensive program at Dalil Academy. Built team and individual projects covering REST APIs, Angular dashboards, JWT authentication and payment integration, with a strong focus on clean architecture and readable code.',
+  experience: [
+    { org: 'Dalil Academy', role: 'Full Stack Developer Trainee', location: 'Irbid, Jordan', start: '2026-07', end: '2027-01', current: false, bullets: [
+      'Completed an intensive full stack program covering C# and OOP, PostgreSQL, ASP.NET Core Web API, JavaScript, TypeScript and Angular, with weekly assignments, exams and live code discussions.',
+      'Designed a normalized PostgreSQL database for an LMS (ERD to 3NF) with constraints and indexes.',
+      'Wrote PL/pgSQL functions, stored procedures and triggers, and managed transactions with savepoints.',
+      'Built RESTful APIs with ASP.NET Core, EF Core and PostgreSQL following Onion Architecture.',
+      'Built modern Angular front-ends in TypeScript with signals, routing, services, HttpClient and forms.',
+      'Worked in a 4-member team on the graduation project using Git, GitHub, pull requests and code reviews.',
+      'Completed training in Business English, Time Management and Career Readiness.',
+      'Completed Rethink Wealth, an investment fundamentals program by Samah Al-Hajri, and passed its exam.'
+    ] }
+  ],
+  projects: [
+    { name: 'VolunteerHub', tag: 'Graduation Project', stack: 'Angular, TypeScript, ASP.NET Core Web API, PostgreSQL', date: '', progress: true, link: '', bullets: [
+      'Developing a volunteering platform with role-based dashboards and PayPal Sandbox donations.',
+      'Built the events module in Angular with signal-based state, reusable components and validated forms.',
+      'Added route guards and a JWT HTTP interceptor, consuming 20+ secured API endpoints.'
+    ] },
+    { name: 'Dalil LMS', tag: '', stack: 'ASP.NET Core Web API (.NET 10), EF Core, PostgreSQL, Angular', date: '2026-12', progress: false, link: '', bullets: [
+      'Built a learning management REST API for courses, instructors, students and enrollments.',
+      'Secured endpoints with JWT, BCrypt and role-based authorization; validated DTOs with FluentValidation.',
+      'Kept queries fast with projections and pagination to avoid N+1, and added course image upload.',
+      'Integrated PayPal Sandbox payments and built the Angular client with charts and Excel/PDF reports.'
+    ] },
+    { name: 'Expense Tracker', tag: '', stack: 'JavaScript, Node.js, Express, PostgreSQL, Bootstrap', date: '2026-10', progress: false, link: '', bullets: [
+      'Built a full stack expense tracker with an Express REST API, PostgreSQL and a responsive JavaScript UI.',
+      'Implemented user registration and login with JWT, spending charts by category, and a dark mode theme.'
+    ] }
+  ],
+  skills: [
+    { label: 'Languages', items: 'C#, TypeScript, JavaScript, SQL, HTML, CSS' },
+    { label: 'Angular', items: 'Signals, Control Flow, Routing, Services & DI, HttpClient, Resource API, Forms, Guards' },
+    { label: 'Frontend', items: 'Bootstrap, Responsive Design' },
+    { label: 'Backend', items: 'ASP.NET Core Web API, EF Core (Code First, Migrations, LINQ), FluentValidation, JWT, BCrypt' },
+    { label: 'Database', items: 'PostgreSQL, ERD & Normalization, Joins & Aggregations, Indexes, Transactions, PL/pgSQL' },
+    { label: 'Tools', items: 'Git, GitHub, Swagger, Postman, Visual Studio, VS Code' },
+    { label: 'Concepts', items: 'OOP, Onion Architecture, Repository Pattern, Dependency Injection, DTOs, Error Handling' },
+    { label: 'Other', items: 'Node.js, Express, External API Integration, PayPal Sandbox' }
+  ],
+  education: [ { school: 'Yarmouk University', degree: 'B.Sc. in Computer Science', location: 'Irbid, Jordan', date: '2027-06', expected: true, note: '' } ],
+  certs: [],
+  languages: [ { name: 'Arabic', level: 'Native' }, { name: 'English', level: 'Professional working proficiency' } ]
+};
+const EMPTY = {
+  personal: { name: '', title: 'Full Stack Developer · ASP.NET Core & Angular (TypeScript)', city: '', phone: '', email: '', linkedin: '', github: '', portfolio: '' },
+  summary: '',
+  experience: [ { org: 'Dalil Academy', role: 'Full Stack Developer Trainee', location: 'Irbid, Jordan', start: '2026-07', end: '2027-01', current: false, bullets: [''] } ],
+  projects: [ { name: '', tag: 'Graduation Project', stack: '', date: '', progress: true, link: '', bullets: [''] } ],
+  skills: SAMPLE.skills.map(s => ({ label: s.label, items: '' })),
+  education: [ { school: '', degree: '', location: '', date: '', expected: false, note: '' } ],
+  certs: [],
+  languages: [ { name: 'Arabic', level: 'Native' }, { name: 'English', level: '' } ]
+};
+const LEVELS = ['Native', 'Fluent', 'Professional working proficiency', 'Intermediate', 'Basic'];
+const NEW = {
+  experience: () => ({ org: '', role: '', location: '', start: '', end: '', current: false, bullets: [''] }),
+  projects: () => ({ name: '', tag: '', stack: '', date: '', progress: false, link: '', bullets: [''] }),
+  skills: () => ({ label: '', items: '' }),
+  education: () => ({ school: '', degree: '', location: '', date: '', expected: false, note: '' }),
+  certs: () => ({ name: '', issuer: '', date: '' }),
+  languages: () => ({ name: '', level: '' })
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const has = v => String(v ?? '').trim() !== '';
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const YM = /^\d{4}-\d{2}$/;
+const fmt = v => { v = String(v || ''); if (!YM.test(v)) return v; const [y, m] = v.split('-'); return MON[+m - 1] + ' ' + y; };
+function toYM(v) {
+  v = String(v || '').trim(); if (YM.test(v)) return v;
+  const m = v.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})/i);
+  return m ? m[2] + '-' + String(MON.findIndex(x => x.toLowerCase() === m[1].toLowerCase()) + 1).padStart(2, '0') : '';
+}
+function migrate(d) {
+  d.experience.forEach(e => { if (typeof e.current !== 'boolean') e.current = /present|current|now/i.test(e.end || ''); e.start = toYM(e.start); e.end = e.current ? '' : toYM(e.end); if (!Array.isArray(e.bullets)) e.bullets = []; });
+  d.projects.forEach(p => { if (typeof p.progress !== 'boolean') p.progress = /progress/i.test(p.date || ''); p.date = p.progress ? '' : toYM(p.date); if (!Array.isArray(p.bullets)) p.bullets = []; });
+  d.education.forEach(e => { if (typeof e.expected !== 'boolean') e.expected = /expected/i.test(e.date || ''); e.date = toYM(e.date); });
+  d.certs.forEach(c => { c.date = toYM(c.date); });
+  return d;
+}
+const valid = d => d && typeof d === 'object' && d.personal && Array.isArray(d.experience) && Array.isArray(d.projects) && Array.isArray(d.skills) && Array.isArray(d.education);
+function normalize(d) {
+  const out = Object.assign(clone(EMPTY), d);
+  out.personal = Object.assign(clone(EMPTY.personal), d.personal || {});
+  ['experience', 'projects', 'skills', 'education', 'certs', 'languages'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  return migrate(out);
+}
+// The example is versioned. Data that is still an untouched example from an older version is
+// replaced by the current one; anything a student has edited is never touched.
+const SAMPLE_V = '3', SKEY = 'dalil-cv-sample';
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return null;
+    const d = JSON.parse(raw); if (!valid(d)) return null;
+    if (!localStorage.getItem('dalil-cv-mig3')) {
+      localStorage.setItem('dalil-cv-mig3', '1');
+      if (/^(Sami|Lina Khaled)\b/i.test((d.personal && d.personal.name) || '')) return null;
+    }
+    const sv = localStorage.getItem(SKEY);
+    if (sv && sv !== SAMPLE_V) return null;
+    return normalize(d);
+  } catch (e) {}
+  return null;
+}
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try {
+  const j = JSON.stringify(S); localStorage.setItem(KEY, j);
+  if (j === JSON.stringify(SAMPLE)) localStorage.setItem(SKEY, SAMPLE_V); else localStorage.removeItem(SKEY);
+  markSaved();
+} catch (e) {} }, 300); }
+let S = load() || clone(SAMPLE);
+const getP = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), S);
+function setP(path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], S)[last] = v; }
+
+
+const STEPS = ['personal', 'summary', 'experience', 'projects', 'skills', 'education', 'certs', 'languages'];
+let step = 0;
+try { const v = +localStorage.getItem('dalil-cv-step'); if (v >= 0 && v < STEPS.length) step = v; } catch (e) {}
+const AR = /[؀-ۿ]/;
+const VERBS = ['Built', 'Developed', 'Implemented', 'Designed', 'Integrated', 'Optimized', 'Secured', 'Tested'];
+
+/* ---------- small helpers ---------- */
+const $ = id => document.getElementById(id);
+const toastEl = $('toast');
+let toastT = null;
+function say(k) { toastEl.textContent = t().m[k] || k; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.textContent = ''; }, 6000); }
+const savedEl = $('saved');
+function markSaved() { savedEl.textContent = t().saved; }
+
+/* ---------- form ---------- */
+function field(path, label, o = {}) {
+  const v = getP(path) ?? '';
+  const id = 'f-' + path.replace(/\./g, '-');
+  const ph = o.ph ? ` placeholder="${esc(o.ph)}"` : '';
+  if (o.check) return `<label class="chk" for="${id}"><input type="checkbox" id="${id}" data-p="${path}"${v ? ' checked' : ''}> ${esc(label)}</label>`;
+  let ctl;
+  if (o.area) ctl = `<textarea id="${id}" data-p="${path}" rows="${o.rows || 3}"${ph}>${esc(v)}</textarea>`;
+  else if (o.month) ctl = `<input type="month" id="${id}" data-p="${path}" value="${esc(v)}"${o.off ? ' disabled' : ''}>`;
+  else if (o.select) ctl = `<select id="${id}" data-p="${path}"><option value="">${esc(t().choose)}</option>${o.select.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  else ctl = `<input id="${id}" data-p="${path}" value="${esc(v)}"${ph} autocomplete="off"${o.type ? ` type="${o.type}"` : ''}>`;
+  const meta = o.month || o.select ? '' : `<div class="meta"><span class="hint" data-h="${path}"></span>${o.max ? `<span class="cnt" data-c="${path}" data-max="${o.max}"></span>` : ''}</div>`;
+  return `<div class="f" data-f="${path}"${o.wide ? ' style="grid-column:1/-1"' : ''}><label for="${id}">${esc(label)}</label>${ctl}${meta}</div>`;
+}
+function itemBar(list, i, title) {
+  const n = S[list].length, x = t();
+  return `<div class="ihead"><strong>${esc(title)}</strong><div class="ib">
+    <button type="button" data-act="up" data-l="${list}" data-i="${i}" aria-label="${x.up}"${i === 0 ? ' disabled' : ''}>↑</button>
+    <button type="button" data-act="down" data-l="${list}" data-i="${i}" aria-label="${x.down}"${i === n - 1 ? ' disabled' : ''}>↓</button>
+    <button type="button" class="x" data-act="del" data-l="${list}" data-i="${i}">${x.del}</button></div></div>`;
+}
+function bullets(list, i) {
+  const x = t();
+  const chips = `<div class="verbs"><span>${esc(x.verbs)}</span>${VERBS.map(v => `<button type="button" data-act="verb" data-l="${list}" data-i="${i}" data-v="${v}">${v}</button>`).join('')}</div>`;
+  return chips + S[list][i].bullets.map((b, j) => `<div class="bl">${field(`${list}.${i}.bullets.${j}`, `${x.bullet} ${j + 1}`, { area: true, rows: 2, max: 200, ph: 'Built ... using ... to ...' })}
+      <div class="ib"><button type="button" class="x" data-act="bdel" data-l="${list}" data-i="${i}" data-j="${j}" aria-label="${x.bdel}">×</button></div></div>`).join('')
+    + `<button type="button" class="add" data-act="badd" data-l="${list}" data-i="${i}">${x.addB}</button>`;
+}
+const addBtn = (list, label) => `<button type="button" class="add" data-act="add" data-l="${list}">${label}</button>`;
+const BODY = {
+  personal: l => `<div class="grid">${field('personal.name', l.name, { ph: 'First Last' })}${field('personal.title', l.title)}${field('personal.city', l.city, { ph: 'Irbid, Jordan' })}${field('personal.phone', l.phone, { ph: '+962 7X XXX XXXX', type: 'tel' })}${field('personal.email', l.email, { ph: 'first.last@gmail.com', type: 'email' })}${field('personal.linkedin', l.linkedin, { ph: 'linkedin.com/in/first-last' })}${field('personal.github', l.github, { ph: 'github.com/username' })}${field('personal.portfolio', l.portfolio, { ph: 'yourname.dev' })}</div>`,
+  summary: l => field('summary', l.summary, { area: true, rows: 5, max: 380 }),
+  experience: l => S.experience.map((e, i) => `<div class="item">${itemBar('experience', i, e.org || l.newE)}<div class="grid">${field(`experience.${i}.org`, l.org)}${field(`experience.${i}.role`, l.role)}${field(`experience.${i}.location`, l.location)}${field(`experience.${i}.start`, l.start, { month: true })}${field(`experience.${i}.end`, l.end, { month: true, off: e.current })}${field(`experience.${i}.current`, l.current, { check: true })}</div>${bullets('experience', i)}</div>`).join('') + addBtn('experience', l.addE),
+  projects: l => S.projects.map((p, i) => `<div class="item">${itemBar('projects', i, p.name || l.newP)}<div class="grid">${field(`projects.${i}.name`, l.pname)}${field(`projects.${i}.tag`, l.tag, { ph: 'Graduation Project' })}${field(`projects.${i}.stack`, l.stack, { wide: true, ph: 'Angular, ASP.NET Core Web API, PostgreSQL' })}${field(`projects.${i}.date`, l.pdate, { month: true, off: p.progress })}${field(`projects.${i}.progress`, l.progress, { check: true })}${field(`projects.${i}.link`, l.plink, { wide: true, ph: 'github.com/username/project' })}</div>${bullets('projects', i)}</div>`).join('') + addBtn('projects', l.addP),
+  skills: l => S.skills.map((s, i) => `<div class="item">${itemBar('skills', i, s.label || l.newS)}<div class="grid">${field(`skills.${i}.label`, l.group, { ph: 'Backend' })}${field(`skills.${i}.items`, l.items, { wide: true, ph: 'ASP.NET Core Web API, EF Core' })}</div></div>`).join('') + addBtn('skills', l.addS),
+  education: l => S.education.map((e, i) => `<div class="item">${itemBar('education', i, e.school || l.newD)}<div class="grid">${field(`education.${i}.school`, l.school)}${field(`education.${i}.degree`, l.degree, { ph: 'B.Sc. in Computer Science' })}${field(`education.${i}.location`, l.location)}${field(`education.${i}.date`, l.edate, { month: true })}${field(`education.${i}.expected`, l.expected, { check: true })}${field(`education.${i}.note`, l.note, { wide: true, ph: 'GPA: 3.6/4.0' })}</div></div>`).join('') + addBtn('education', l.addD),
+  certs: l => S.certs.map((c, i) => `<div class="item">${itemBar('certs', i, c.name || l.newC)}<div class="grid">${field(`certs.${i}.name`, l.cname)}${field(`certs.${i}.issuer`, l.issuer)}${field(`certs.${i}.date`, l.cdate, { month: true })}</div></div>`).join('') + addBtn('certs', l.addC),
+  languages: l => S.languages.map((x, i) => `<div class="item">${itemBar('languages', i, x.name || l.newL)}<div class="grid">${field(`languages.${i}.name`, l.lname)}${field(`languages.${i}.level`, l.level, { select: LEVELS })}</div></div>`).join('') + addBtn('languages', l.addL)
+};
+const formEl = $('form');
+function renderForm() {
+  const x = t(), k = STEPS[step];
+  const prev = step > 0 ? `<button type="button" class="btn" data-go="${step - 1}">${esc(x.back)}</button>` : '<span></span>';
+  const next = step < STEPS.length - 1
+    ? `<button type="button" class="btn next" data-go="${step + 1}">${esc(x.next + x.steps[STEPS[step + 1]])}</button>`
+    : `<button type="button" class="btn next" data-go="finish">${esc(x.finish)}</button>`;
+  formEl.innerHTML = `<h1>${esc(x.s[k][0])}</h1><p class="tip">${esc(x.s[k][1])}</p>${BODY[k](x.l)}<div class="nav">${prev}${next}</div>`;
+  updateMeta();
+}
+function updateMeta() {
+  const x = t();
+  formEl.querySelectorAll('[data-c]').forEach(el => {
+    const v = String(getP(el.dataset.c) ?? ''), max = +el.dataset.max;
+    el.textContent = `${v.length} / ${max}`;
+    el.classList.toggle('bad', v.length > max);
+  });
+  formEl.querySelectorAll('[data-h]').forEach(el => {
+    const path = el.dataset.h, v = String(getP(path) ?? '').trim();
+    let h = '';
+    if (v && AR.test(v)) h = x.hint.ar;
+    else if (path === 'personal.email' && v && !EMAIL.test(v)) h = x.hint.email;
+    else if (path === 'personal.linkedin' && v && !LI.test(v)) h = x.hint.linkedin;
+    else if (path === 'personal.github' && v && !GH.test(v)) h = x.hint.github;
+    el.textContent = h;
+    el.closest('.f')?.classList.toggle('bad', !!h);
+  });
+}
+
+/* ---------- steps ---------- */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, LI = /linkedin\.com\/in\/[\w-]+/i, GH = /github\.com\/[\w-]+/i;
+function stepDone(k) {
+  const p = S.personal;
+  switch (k) {
+    case 'personal': return has(p.name) && EMAIL.test(p.email.trim()) && LI.test(p.linkedin) && GH.test(p.github);
+    case 'summary': return has(S.summary) && S.summary.length <= 380;
+    case 'experience': return S.experience.some(e => has(e.org) && lines(e.bullets).length);
+    case 'projects': return S.projects.some(q => has(q.name) && has(q.stack) && lines(q.bullets).length);
+    case 'skills': return S.skills.some(s => has(s.label) && has(s.items));
+    case 'education': return S.education.some(e => has(e.school) && has(e.degree));
+    case 'certs': return S.certs.some(c => has(c.name));
+    case 'languages': return S.languages.some(l => has(l.name) && has(l.level));
+  }
+  return false;
+}
+const stepsEl = $('steps');
+function renderSteps() {
+  const x = t();
+  stepsEl.innerHTML = STEPS.map((k, i) => {
+    const done = stepDone(k), opt = k === 'certs';
+    return `<button type="button" data-go="${i}" class="${done ? 'done' : ''}${opt && !done ? ' opt' : ''}"${i === step ? ' aria-current="step"' : ''}><span class="n">${done ? '✓' : i + 1}</span>${esc(x.steps[k])}${opt ? ` <small>(${esc(x.optional)})</small>` : ''}</button>`;
+  }).join('');
+}
+function go(i, focusPath) {
+  step = Math.max(0, Math.min(STEPS.length - 1, i));
+  try { localStorage.setItem('dalil-cv-step', String(step)); } catch (e) {}
+  setMode(false);
+  renderForm(); renderSteps();
+  window.scrollTo(0, 0);
+  const cur = stepsEl.querySelector('[aria-current]'); cur?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (focusPath) { const el = $('f-' + focusPath.replace(/\./g, '-')); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } }
+}
+
+/* ---------- shared CV pieces (preview + PDF use the same text) ---------- */
+const url = v => { v = String(v || '').trim(); if (!v) return ''; return /^https?:\/\//i.test(v) ? v : 'https://' + v; };
+const bare = v => String(v || '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+const expDates = e => [fmt(e.start), e.current ? 'Present' : fmt(e.end)].filter(has).join(' – ');
+const projDate = p => p.progress ? 'In Progress' : fmt(p.date);
+const eduDate = e => has(e.date) ? (e.expected ? 'Expected ' : '') + fmt(e.date) : '';
+const lines = bs => (bs || []).filter(has);
+const contacts = () => {
+  const p = S.personal, out = [];
+  if (has(p.phone)) out.push({ text: p.phone.trim() });
+  if (has(p.email)) out.push({ text: p.email.trim(), href: 'mailto:' + p.email.trim() });
+  [p.linkedin, p.github, p.portfolio].forEach(l => { if (has(l)) out.push({ text: bare(l), href: url(l) }); });
+  return out;
+};
+const titleLine = () => [S.personal.title, S.personal.city].filter(has).join('  ·  ');
+
+/* ---------- preview ---------- */
+const cvEl = document.getElementById('cv');
+function renderCV() {
+  const p = S.personal;
+  const ct = contacts().map(c => `<span>${c.href ? `<a href="${esc(c.href)}">${esc(c.text)}</a>` : esc(c.text)}</span>`).join('');
+  let h = `<p class="nm">${esc(p.name) || 'Your Name'}</p>${titleLine() ? `<p class="tl">${esc(titleLine()).replace(/ {2}/g, '&nbsp; ')}</p>` : ''}${ct ? `<p class="ct">${ct}</p>` : ''}`;
+  const ul = bs => { const b = lines(bs); return b.length ? `<ul>${b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
+  if (has(S.summary)) h += `<h3>Summary</h3><p>${esc(S.summary)}</p>`;
+  const exps = S.experience.filter(e => has(e.org) || has(e.role));
+  if (exps.length) h += `<h3>Experience</h3>` + exps.map(e => `<div class="e"><div class="r"><span><b>${esc(e.org)}</b></span><span>${esc(expDates(e))}</span></div><div class="r i"><span>${esc(e.role)}</span><span>${esc(e.location)}</span></div>${ul(e.bullets)}</div>`).join('');
+  const prs = S.projects.filter(x => has(x.name));
+  if (prs.length) h += `<h3>Projects</h3>` + prs.map(x => {
+    const link = has(x.link) ? ` &nbsp;<a href="${esc(url(x.link))}">GitHub</a>` : '';
+    const tag = has(x.tag) ? ` (${esc(x.tag)})` : '';
+    const st = has(x.stack) ? ` &nbsp;|&nbsp; <span class="i">${esc(x.stack)}</span>` : '';
+    return `<div class="e"><div class="r"><span><b>${esc(x.name)}${tag}</b>${st}${link}</span><span>${esc(projDate(x))}</span></div>${ul(x.bullets)}</div>`;
+  }).join('');
+  const sks = S.skills.filter(s => has(s.label) && has(s.items));
+  if (sks.length) h += `<h3>Technical Skills</h3><div class="sk">${sks.map(s => `<p><b>${esc(s.label)}:</b> ${esc(s.items)}</p>`).join('')}</div>`;
+  const eds = S.education.filter(e => has(e.school));
+  if (eds.length) h += `<h3>Education</h3>` + eds.map(e => `<div class="e"><div class="r"><span><b>${esc(e.school)}</b></span><span>${esc(eduDate(e))}</span></div><div class="r i"><span>${esc(e.degree)}</span><span>${esc(e.location)}</span></div>${has(e.note) ? `<p>${esc(e.note)}</p>` : ''}</div>`).join('');
+  const cs = S.certs.filter(c => has(c.name));
+  if (cs.length) h += `<h3>Certifications &amp; Training</h3>` + cs.map(c => `<div class="r"><span><b>${esc(c.name)}</b>${has(c.issuer) ? ', ' + esc(c.issuer) : ''}</span><span>${esc(fmt(c.date))}</span></div>`).join('');
+  const ls = S.languages.filter(l => has(l.name));
+  if (ls.length) h += `<h3>Languages</h3><p class="lg">${ls.map(l => `<span><b>${esc(l.name)}:</b> ${esc(l.level)}</span>`).join('')}</p>`;
+  cvEl.innerHTML = h;
+  fit();
+  checks();
+}
+
+
+
+/* ---------- page fit, pages, checks ---------- */
+const pageEl = $('page'), pvEl = $('pv'), pvin = $('pvin');
+let isOver = false, pages = 1, showAll = false;
+function fit() {
+  const pw = pageEl.offsetWidth, ph = pageEl.offsetHeight;
+  if (!pw) return;
+  const s = Math.min(1, pvEl.clientWidth / pw);
+  pvin.style.transform = `scale(${s})`;
+  pvin.style.height = pvEl.style.height = (ph * s) + 'px';
+  const cs = getComputedStyle(pageEl);
+  const avail = ph - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  isOver = cvEl.scrollHeight > avail + 1;
+  pages = Math.max(1, Math.ceil((cvEl.scrollHeight - 1) / avail));
+  pageEl.classList.toggle('over', isOver);
+}
+function firstArabic() {
+  for (const k of ['personal', 'summary', 'experience', 'projects', 'skills', 'education', 'certs', 'languages']) {
+    const hit = (function walk(o, path) {
+      if (typeof o === 'string') return AR.test(o) ? path : null;
+      if (o && typeof o === 'object') for (const [kk, v] of Object.entries(o)) { const r = walk(v, path + '.' + kk); if (r) return r; }
+      return null;
+    })(S[k], k);
+    if (hit) return hit;
+  }
+  return null;
+}
+function checks() {
+  const p = S.personal, x = t();
+  const bulletPaths = [];
+  ['experience', 'projects'].forEach(l => S[l].forEach((it, i) => (it.bullets || []).forEach((b, j) => { if (b.length > 200) bulletPaths.push(`${l}.${i}.bullets.${j}`); })));
+  const sample = p.name.trim() === SAMPLE.personal.name || /your-name|your\.name|your-username|X XXX/i.test([p.email, p.linkedin, p.github, p.phone].join(' '));
+  const ar = firstArabic();
+  const badDate = S.experience.findIndex(e => !e.current && YM.test(e.start) && YM.test(e.end) && e.start > e.end);
+  const list = [
+    [has(p.name) && !sample, 'personal', 'personal.name'],
+    [EMAIL.test(p.email.trim()), 'personal', 'personal.email'],
+    [LI.test(p.linkedin), 'personal', 'personal.linkedin'],
+    [GH.test(p.github), 'personal', 'personal.github'],
+    [S.projects.some(q => has(q.name) && has(q.stack) && lines(q.bullets).length), 'projects', 'projects.0.name'],
+    [!bulletPaths.length, bulletPaths[0] ? bulletPaths[0].split('.')[0] : 'experience', bulletPaths[0]],
+    [S.summary.length <= 380, 'summary', 'summary'],
+    [!ar, ar ? ar.split('.')[0] : 'personal', ar],
+    [badDate < 0, 'experience', badDate >= 0 ? `experience.${badDate}.end` : null],
+    [!isOver, null, null]
+  ];
+  const n = list.filter(c => c[0]).length;
+  $('score').textContent = x.score(n, list.length);
+  $('pages').textContent = x.pages(pages);
+  $('meter').innerHTML = list.map((c, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+  const rows = list.map((c, i) => ({ ok: c[0], step: c[1], path: c[2], text: c[0] ? x.c[i] : x.cf[i] }));
+  const bad = rows.filter(r => !r.ok), good = rows.filter(r => r.ok);
+  $('todo').innerHTML = [...bad, ...(showAll ? good : [])].map(r => `<li class="${r.ok ? 'yes' : 'no'}"><span>${esc(r.text)}</span>${!r.ok && r.step ? `<button type="button" data-fix="${STEPS.indexOf(r.step)}" data-path="${esc(r.path || '')}">${esc(x.fix)}</button>` : ''}</li>`).join('');
+  const tg = $('toggleAll'); tg.textContent = showAll ? x.hideAll : x.showAll; tg.hidden = !good.length;
+  renderSteps();
+}
+
+/* ---------- PDF (real text, same layout as the preview) ---------- */
+function makePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const MM = 72 / 25.4, W = 595.28, H = 841.89, ML = 17 * MM, MR = 17 * MM, MT = 14 * MM, MB = 14 * MM, CW = W - ML - MR;
+  const BS = 10.5, LH = BS * 1.22;
+  let y = MT;
+  const F = (style, size) => { doc.setFont('times', style); doc.setFontSize(size); };
+  const tw = (s, style, size) => { F(style, size); return doc.getTextWidth(s); };
+  const room = h => { if (y + h > H - MB) { doc.addPage(); y = MT; } };
+  function smallCaps(text, size, style, x, align) {
+    const segs = []; let cur = null;
+    for (const ch of text) { const low = ch !== ch.toUpperCase(); const k = low ? 's' : 'b'; if (!cur || cur.k !== k) { cur = { k, s: '' }; segs.push(cur); } cur.s += low ? ch.toUpperCase() : ch; }
+    const w = segs.reduce((a, g) => a + tw(g.s, style, g.k === 's' ? size * 0.78 : size), 0);
+    let cx = align === 'center' ? (W - w) / 2 : x;
+    segs.forEach(g => { const sz = g.k === 's' ? size * 0.78 : size; F(style, sz); doc.text(g.s, cx, y); cx += doc.getTextWidth(g.s); });
+  }
+  function drawRun(r, x, size) {
+    F(r.st || 'normal', size); doc.text(r.t, x, y);
+    const w = doc.getTextWidth(r.t);
+    if (r.href && r.t.trim()) { doc.setLineWidth(0.5); doc.line(x, y + 1.3, x + w, y + 1.3); doc.link(x, y - size * 0.8, w, size, { url: r.href }); }
+    return w;
+  }
+  // word-wrapped mixed runs; y is the first baseline; returns with y on the last baseline
+  function rich(runs, x, width, size = BS, lh = LH) {
+    const toks = [];
+    runs.forEach(r => String(r.t).split(/(\s+)/).forEach(p => { if (p) toks.push({ t: p, st: r.st, href: r.href, sp: /^\s+$/.test(p) }); }));
+    const rows = [[]]; let w = 0;
+    toks.forEach(k => {
+      const kw = tw(k.sp ? ' ' : k.t, k.st || 'normal', size);
+      const row = rows[rows.length - 1];
+      if (k.sp) { if (row.length) { row.push({ ...k, t: ' ' }); w += kw; } return; }
+      if (w + kw > width && row.length) { while (row.length && row[row.length - 1].sp) row.pop(); rows.push([k]); w = kw; }
+      else { row.push(k); w += kw; }
+    });
+    rows.forEach((row, i) => {
+      if (i) y += lh; room(0);
+      const merged = []; row.forEach(k => { const m = merged[merged.length - 1]; if (m && m.st === k.st && m.href === k.href) m.t += k.t; else merged.push({ t: k.t, st: k.st, href: k.href }); });
+      let cx = x; merged.forEach(k => { cx += drawRun(k, cx, size); });
+    });
+  }
+  const rightText = (s, style, size = BS) => { if (!has(s)) return; F(style, size); doc.text(s, W - MR, y, { align: 'right' }); };
+  function heading(s) {
+    y += 9 + 12.5 * 0.9; room(30);
+    smallCaps(s, 12.5, 'normal', ML, 'left');
+    doc.setLineWidth(0.8); doc.line(ML, y + 3, W - MR, y + 3);
+    y += 3.5;
+  }
+  function bulletsPDF(bs) {
+    lines(bs).forEach((b, i) => { y += LH + (i ? 1.2 : 1); room(0); F('normal', BS); doc.text('•', ML + 5, y); rich([{ t: b }], ML + 15, CW - 15); });
+  }
+  const p = S.personal;
+  // name, title, contact
+  y += 23 * 0.78; smallCaps(p.name.trim() || 'Your Name', 23, 'bold', 0, 'center'); y += 23 * 0.25;
+  if (titleLine()) { y += 11 * 1.25; F('normal', 11); doc.text(titleLine(), W / 2, y, { align: 'center' }); }
+  const cts = contacts();
+  if (cts.length) {
+    y += BS * 1.3;
+    const parts = []; cts.forEach((c, i) => { if (i) parts.push({ t: '  |  ' }); parts.push({ t: c.text, href: c.href }); });
+    const total = parts.reduce((a, r) => a + tw(r.t, 'normal', BS), 0);
+    if (total <= CW) { let cx = (W - total) / 2; parts.forEach(r => { cx += drawRun(r, cx, BS); }); }
+    else rich(parts, ML, CW);
+  }
+  if (has(S.summary)) { heading('Summary'); y += LH; rich([{ t: S.summary }], ML, CW); }
+  const exps = S.experience.filter(e => has(e.org) || has(e.role));
+  if (exps.length) {
+    heading('Experience');
+    exps.forEach((e, i) => {
+      if (i) y += 4;
+      y += LH; room(LH * 2); const top = y;
+      rich([{ t: e.org, st: 'bold' }], ML, CW - tw(expDates(e), 'normal') - 10); const yy = y; y = top; rightText(expDates(e), 'normal'); y = yy;
+      if (has(e.role) || has(e.location)) { y += LH; F('italic', BS); doc.text(e.role || '', ML, y); rightText(e.location, 'italic'); }
+      bulletsPDF(e.bullets);
+    });
+  }
+  const prs = S.projects.filter(x => has(x.name));
+  if (prs.length) {
+    heading('Projects');
+    prs.forEach((x, i) => {
+      if (i) y += 4;
+      y += LH; room(LH * 2); const top = y;
+      const runs = [{ t: x.name + (has(x.tag) ? ` (${x.tag})` : ''), st: 'bold' }];
+      if (has(x.stack)) runs.push({ t: '  |  ' }, { t: x.stack, st: 'italic' });
+      if (has(x.link)) runs.push({ t: '  ' }, { t: 'GitHub', href: url(x.link) });
+      const dw = has(projDate(x)) ? tw(projDate(x), 'normal') + 10 : 0;
+      rich(runs, ML, CW - dw); const yy = y; y = top; rightText(projDate(x), 'normal'); y = yy;
+      bulletsPDF(x.bullets);
+    });
+  }
+  const sks = S.skills.filter(s => has(s.label) && has(s.items));
+  if (sks.length) { heading('Technical Skills'); sks.forEach(s => { y += LH + 1.2; room(0); rich([{ t: s.label + ': ', st: 'bold' }, { t: s.items }], ML, CW); }); }
+  const eds = S.education.filter(e => has(e.school));
+  if (eds.length) {
+    heading('Education');
+    eds.forEach((e, i) => {
+      if (i) y += 4;
+      y += LH; room(LH * 2); F('bold', BS); doc.text(e.school, ML, y); rightText(eduDate(e), 'normal');
+      if (has(e.degree) || has(e.location)) { y += LH; F('italic', BS); doc.text(e.degree || '', ML, y); rightText(e.location, 'italic'); }
+      if (has(e.note)) { y += LH; rich([{ t: e.note }], ML, CW); }
+    });
+  }
+  const cs = S.certs.filter(c => has(c.name));
+  if (cs.length) {
+    heading('Certifications & Training');
+    cs.forEach(c => { y += LH; room(0); const top = y; rich([{ t: c.name, st: 'bold' }, { t: has(c.issuer) ? ', ' + c.issuer : '' }], ML, CW - 70); const yy = y; y = top; rightText(fmt(c.date), 'normal'); y = yy; });
+  }
+  const ls = S.languages.filter(l => has(l.name));
+  if (ls.length) {
+    heading('Languages'); y += LH; room(0);
+    let cx = ML;
+    ls.forEach((l, i) => { if (i) cx += 16; cx += drawRun({ t: l.name + ': ', st: 'bold' }, cx, BS); cx += drawRun({ t: l.level || '' }, cx, BS); });
+  }
+  return doc;
+}
+
+
+
+/* ---------- events ---------- */
+let pvT = null, lastBullet = null;
+formEl.addEventListener('focusin', e => { const p = e.target.dataset?.p; if (p && /\.bullets\.\d+$/.test(p)) lastBullet = p; });
+formEl.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.p) return;
+  if (el.type === 'checkbox') { setP(el.dataset.p, el.checked); save(); renderForm(); renderCV(); $(el.id)?.focus(); return; }
+  setP(el.dataset.p, el.value);
+  const head = el.closest('.item')?.querySelector('.ihead strong');
+  if (head && /\.(org|name|label|school)$/.test(el.dataset.p)) head.textContent = el.value || '—';
+  updateMeta(); save();
+  clearTimeout(pvT); pvT = setTimeout(renderCV, 120);
+});
+formEl.addEventListener('change', e => { if (e.target.tagName === 'SELECT') renderCV(); });
+formEl.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { if (g.dataset.go === 'finish') { setMode(true); $('table').scrollTo({ top: 0 }); $('pdf').focus(); } else go(+g.dataset.go); return; }
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const { act, l } = b.dataset, i = +b.dataset.i, j = +b.dataset.j, arr = S[l];
+  let focus = null;
+  if (act === 'add') arr.push(NEW[l]());
+  else if (act === 'del') arr.splice(i, 1);
+  else if (act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+  else if (act === 'down' && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+  else if (act === 'badd') { arr[i].bullets.push(''); focus = `${l}.${i}.bullets.${arr[i].bullets.length - 1}`; }
+  else if (act === 'bdel') arr[i].bullets.splice(j, 1);
+  else if (act === 'verb') {
+    const bs = arr[i].bullets, pre = `${l}.${i}.bullets.`;
+    let k = lastBullet && lastBullet.startsWith(pre) ? +lastBullet.slice(pre.length) : bs.findIndex(x => !has(x));
+    if (k < 0 || k >= bs.length) { bs.push(''); k = bs.length - 1; }
+    const rest = bs[k].trim().replace(new RegExp('^(' + VERBS.join('|') + ')\\b\\s*', 'i'), '');
+    bs[k] = b.dataset.v + ' ' + rest;
+    focus = pre + k;
+  }
+  renderForm(); renderCV(); save();
+  if (focus) { const el = $('f-' + focus.replace(/\./g, '-')); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+});
+stepsEl.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(+g.dataset.go); });
+$('todo').addEventListener('click', e => { const b = e.target.closest('[data-fix]'); if (b) go(+b.dataset.fix, b.dataset.path || null); });
+$('toggleAll').addEventListener('click', () => { showAll = !showAll; checks(); });
+
+// file menu
+// header menus (language, file): one open at a time, Escape and outside click close, arrows move
+const POPS = [[$('lang'), $('langMenu')], [$('more'), $('menu')]];
+const popItems = pop => [...pop.querySelectorAll('button,label')];
+function closePops(except) { POPS.forEach(([b, m]) => { if (m !== except) { m.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); }
+const closeMenu = () => closePops();
+POPS.forEach(([btn, pop]) => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = pop.hidden; closePops(pop);
+    pop.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    if (open) (pop.querySelector('[aria-checked=true]') || popItems(pop)[0])?.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const items = popItems(pop), i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') { e.preventDefault(); btn.focus(); } closePops(); }
+  });
+});
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) closePops(); });
+
+// mobile edit / preview
+function setMode(pv) {
+  document.body.classList.toggle('pvmode', pv);
+  $('mEdit').setAttribute('aria-pressed', String(!pv)); $('mPrev').setAttribute('aria-pressed', String(pv));
+  if (pv) requestAnimationFrame(fit);
+}
+$('mEdit').addEventListener('click', () => setMode(false));
+$('mPrev').addEventListener('click', () => setMode(true));
+
+const fileName = () => { const n = S.personal.name.trim().replace(/[^A-Za-z0-9\s-]/g, '').split(/\s+/).filter(Boolean); return (n.length ? n.join('_') : 'My') + '_CV'; };
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$('pdf').addEventListener('click', () => {
+  if (!window.jspdf) { say('pdfNoLib'); return; }
+  try { const doc = makePDF(); download(doc.output('blob'), fileName() + '.pdf'); say(doc.getNumberOfPages() > 1 ? 'pdfOver' : 'pdfOk'); }
+  catch (err) { say('pdfFail'); }
+});
+$('exp').addEventListener('click', () => {
+  closeMenu();
+  try { download(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), fileName() + '_data.json'); say('expOk'); }
+  catch (err) { say('expFail'); }
+});
+$('imp').addEventListener('change', e => {
+  closeMenu();
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { const d = JSON.parse(r.result); if (!valid(d)) throw 0; S = normalize(d); renderForm(); renderCV(); save(); say('impOk'); }
+    catch (err) { say('impBad'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+});
+let armed = null;
+function twice(btn, key, fn) {
+  btn.addEventListener('click', () => {
+    if (armed === btn) { armed = null; btn.textContent = t()[key]; closeMenu(); fn(); return; }
+    armed = btn; btn.textContent = t().sure;
+    setTimeout(() => { if (armed === btn) { armed = null; btn.textContent = t()[key]; } }, 4000);
+  });
+}
+twice($('clr'), 'clr', () => { S = clone(EMPTY); go(0); renderCV(); save(); say('clrOk'); });
+twice($('smp'), 'smp', () => { S = clone(SAMPLE); renderForm(); renderCV(); save(); say('smpOk'); });
+
+function applyLang() {
+  const x = t();
+  document.documentElement.lang = L; document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = x[el.dataset.t]; });
+  const lb = $('lang'); lb.setAttribute('aria-label', `${x.lang}: ${L === 'ar' ? 'العربية' : 'English'}`); lb.title = x.lang;
+  $('langName').textContent = L === 'ar' ? 'العربية' : 'English';
+  document.querySelectorAll('#langMenu [data-lang]').forEach(b => { const on = b.dataset.lang === L; b.setAttribute('aria-checked', String(on)); b.querySelector('.tick').textContent = on ? '✓' : ''; });
+  document.title = L === 'ar' ? 'منشئ السيرة الذاتية · دليل' : 'Dalil CV Builder';
+  if (savedEl.textContent) markSaved();
+  toastEl.textContent = '';
+  renderForm(); renderCV();
+}
+$('langMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  closePops(); $('lang').focus();
+  if (b.dataset.lang === L) return;
+  L = b.dataset.lang;
+  try { localStorage.setItem(LKEY, L); } catch (e) {}
+  applyLang();
+});
+
+const ro = new ResizeObserver(() => fit());
+ro.observe(pvEl);
+applyLang();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderCV());
+
+}
+</script>
+</body>
+</html>
